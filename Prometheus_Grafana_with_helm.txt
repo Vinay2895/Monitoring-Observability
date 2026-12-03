@@ -12,17 +12,17 @@ sudo ./get_helm.sh
 4.Verify Helm Installation
 helm version --client
 
-Add Helm Repositories
+5.Add Helm Repositories
 helm repo add stable https://charts.helm.sh/stable
 
-# Add Prometheus Helm repo
+6.Add Prometheus Helm repo
 helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
 helm search repo prometheus-community
 
 Note:
 - Prometheus and Grafana Helm charts have moved to the kube-prometheus-stack.
 
-Install and Configure Prometheus and Grafana
+######Install and Configure Prometheus and Grafana
 
 1.Create Prometheus Namespace
 kubectl create namespace prometheus
