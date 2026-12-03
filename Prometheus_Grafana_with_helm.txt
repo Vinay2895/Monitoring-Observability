@@ -1,0 +1,61 @@
+###########Installation and Configuration in K8's helm cluster to implement Prometheus and Grafana tools############
+
+1.Download Helm 3 Installation Script
+curl -fsSL -o get_helm.sh https://raw.githubusercontent.com/helm/helm/master/scripts/get-helm-3
+
+Provide Execution Permission to the Script
+sudo chmod 700 get_helm.sh
+
+Execute the Script to Install Helm 3
+sudo ./get_helm.sh
+
+Verify Helm Installation
+helm version --client
+
+Add Helm Repositories
+helm repo add stable https://charts.helm.sh/stable
+
+# Add Prometheus Helm repo
+helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+helm search repo prometheus-community
+
+Note:
+- Prometheus and Grafana Helm charts have moved to the kube-prometheus-stack.
+
+Install and Configure Prometheus and Grafana
+
+1.Create Prometheus Namespace
+kubectl create namespace prometheus
+
+2.Install kube-prometheus-stack
+-The kube-prometheus-stack comes with a Grafana deployment embedded.
+helm install stable prometheus-community/kube-prometheus-stack -n prometheus
+
+3.Verify Prometheus and Grafana Installation
+kubectl get pods -n prometheus
+kubectl get svc -n prometheus
+-This confirms that Prometheus and Grafana have been installed successfully using Helm.
+
+4.Expose Prometheus and Grafana Outside the Cluster
+-To make Prometheus and Grafana available outside the cluster, use LoadBalancer or NodePort
+instead of ClusterIP.
+
+5.Edit Prometheus and Grafana Services to Use LoadBalancer
+kubectl patch svc stable-kube-prometheus-sta-prometheus -n prometheus -p '{"spec": {"type":
+"LoadBalancer"}}'
+kubectl patch svc stable-grafana -n prometheus -p '{"spec": {"type": "LoadBalancer"}}'
+
+6.Alternatively, Manually Edit the Services
+kubectl edit svc stable-kube-prometheus-sta-prometheus -n prometheus
+kubectl edit svc stable-grafana -n prometheus
+
+7.Retrieve Grafana Admin Password
+kubectl get secret --namespace prometheus stable-grafana -o jsonpath="{.data.admin-password}" | base64 --decode ; echo
+
+8.Verify Service Type and Get Load Balancer URL
+kubectl get svc -n prometheus
+
+9.Access Prometheus and Grafana
+* Check the LoadBalancer URL in your browser:
+* Prometheus: http://<LoadBalancer_URL>:9090
+* Grafana: http://<LoadBalancer_URL>:80
